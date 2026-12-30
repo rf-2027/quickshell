@@ -1,20 +1,13 @@
-# Thin caller for ADR 0024.
-# Day-to-day work lands on `personal` via PRs. `upstream` is a fast-forward
-# mirror of StatIndet/quickshell main. Do not push to that upstream remote.
+# Mirror-only fork sync.
 #
-# Existing clones that still track origin/main:
-#   git fetch origin
-#   git checkout personal
-#   git branch --set-upstream-to=origin/personal personal
+# `upstream` es un espejo fast-forward de StatIndet/quickshell main: se sigue
+# actualizando a diario. `personal` YA NO se rebasea automáticamente — el
+# usuario no quiere seguir la dirección del proyecto upstream. Para integrar
+# upstream a mano: rebasear `personal` sobre el espejo y push --force-with-lease.
 #
-# No packages phase: this repo is not a package feed.
-#
-# Protected `personal` needs a PAT. Set repo secret FORK_SYNC_PAT with
-# contents + issues (and bypass / admin so force-with-lease to `personal`
-# succeeds). The reusable maps it as `token`. Empty secret falls back to
-# GITHUB_TOKEN inside the reusable, which will not push a protected branch.
+# `personal-classic` está congelada con su propio stub en esta misma ruta.
 
-name: Sync personal fork
+name: Sync upstream mirror
 
 on:
   schedule:
@@ -24,13 +17,35 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
-  sync:
-    uses: robert-flo/fleet/.github/workflows/sync-personal-fork.yml@main
-    with:
-      upstream_repo: StatIndet/quickshell
-      upstream_branch: main
-    secrets:
-      token: ${{ secrets.FORK_SYNC_PAT }}
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+          token: ${{ secrets.FORK_SYNC_PAT || github.token }}
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fast-forward the upstream mirror only
+        run: |
+          set -euo pipefail
+          git remote remove real-upstream 2>/dev/null || true
+          git remote add real-upstream https://github.com/StatIndet/quickshell.git
+          git fetch --no-tags real-upstream main
+
+          if git show-ref --verify --quiet refs/remotes/origin/upstream; then
+            git checkout -B upstream origin/upstream
+            git merge --ff-only real-upstream/main
+          else
+            git checkout -B upstream real-upstream/main
+          fi
+
+          git push origin upstream
