@@ -35,6 +35,7 @@ Singleton {
 
         path: root.filePath
         watchChanges: true
+        blockLoading: true
         onFileChanged: stateFile.reload()
         onLoaded: {
             const text = stateFile.text().trim();

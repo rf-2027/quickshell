@@ -355,6 +355,17 @@ Item {
         target: "control-center"
     }
 
+    Binding {
+        target: Animations
+        property: "instant"
+        value: PerfMode.enabled
+    }
+    Binding {
+        target: KeystoneMotion
+        property: "instant"
+        value: PerfMode.enabled
+    }
+
     IpcHandler {
         function enable(): string {
             PerfMode.setEnabled(true);
