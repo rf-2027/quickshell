@@ -11,7 +11,7 @@ Singleton {
     property var _owners: ({})
 
     readonly property int refCount: Object.keys(_owners).length
-    readonly property bool active: refCount > 0
+    readonly property bool active: refCount > 0 && !PerfMode.enabled
     readonly property bool available: cava.available
     readonly property var values: cava.values
 
