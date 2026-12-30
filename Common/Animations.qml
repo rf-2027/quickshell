@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.Services
 
 Singleton {
     id: root
@@ -33,18 +34,18 @@ Singleton {
     }
 
     durations: QtObject {
-        readonly property int small: 200
-        readonly property int normal: 400
-        readonly property int large: 600
-        readonly property int extraLarge: 1000
-        readonly property int expressiveFastSpatial: 350
+        readonly property int small: PerfMode.enabled ? 0 : 200
+        readonly property int normal: PerfMode.enabled ? 0 : 400
+        readonly property int large: PerfMode.enabled ? 0 : 600
+        readonly property int extraLarge: PerfMode.enabled ? 0 : 1000
+        readonly property int expressiveFastSpatial: PerfMode.enabled ? 0 : 350
         readonly property int sidebarEnter: expressiveFastSpatial
         readonly property int sidebarExit: small
-        readonly property int expressiveDefaultSpatial: 500
-        readonly property int expressiveSlowSpatial: 650
-        readonly property int expressiveFastEffects: 150
-        readonly property int expressiveDefaultEffects: 200
-        readonly property int expressiveSlowEffects: 300
+        readonly property int expressiveDefaultSpatial: PerfMode.enabled ? 0 : 500
+        readonly property int expressiveSlowSpatial: PerfMode.enabled ? 0 : 650
+        readonly property int expressiveFastEffects: PerfMode.enabled ? 0 : 150
+        readonly property int expressiveDefaultEffects: PerfMode.enabled ? 0 : 200
+        readonly property int expressiveSlowEffects: PerfMode.enabled ? 0 : 300
 
         readonly property int expressiveEffects: expressiveDefaultEffects
         readonly property int emphasizedAccel: small
