@@ -2,10 +2,11 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import qs.Services
 
 Singleton {
     id: root
+
+    property bool instant: false
 
     property QtObject curves
     property QtObject durations
@@ -34,18 +35,18 @@ Singleton {
     }
 
     durations: QtObject {
-        readonly property int small: PerfMode.enabled ? 0 : 200
-        readonly property int normal: PerfMode.enabled ? 0 : 400
-        readonly property int large: PerfMode.enabled ? 0 : 600
-        readonly property int extraLarge: PerfMode.enabled ? 0 : 1000
-        readonly property int expressiveFastSpatial: PerfMode.enabled ? 0 : 350
+        readonly property int small: root.instant ? 0 : 200
+        readonly property int normal: root.instant ? 0 : 400
+        readonly property int large: root.instant ? 0 : 600
+        readonly property int extraLarge: root.instant ? 0 : 1000
+        readonly property int expressiveFastSpatial: root.instant ? 0 : 350
         readonly property int sidebarEnter: expressiveFastSpatial
         readonly property int sidebarExit: small
-        readonly property int expressiveDefaultSpatial: PerfMode.enabled ? 0 : 500
-        readonly property int expressiveSlowSpatial: PerfMode.enabled ? 0 : 650
-        readonly property int expressiveFastEffects: PerfMode.enabled ? 0 : 150
-        readonly property int expressiveDefaultEffects: PerfMode.enabled ? 0 : 200
-        readonly property int expressiveSlowEffects: PerfMode.enabled ? 0 : 300
+        readonly property int expressiveDefaultSpatial: root.instant ? 0 : 500
+        readonly property int expressiveSlowSpatial: root.instant ? 0 : 650
+        readonly property int expressiveFastEffects: root.instant ? 0 : 150
+        readonly property int expressiveDefaultEffects: root.instant ? 0 : 200
+        readonly property int expressiveSlowEffects: root.instant ? 0 : 300
 
         readonly property int expressiveEffects: expressiveDefaultEffects
         readonly property int emphasizedAccel: small
