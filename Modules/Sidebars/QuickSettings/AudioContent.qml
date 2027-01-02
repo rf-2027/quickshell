@@ -92,6 +92,33 @@ WidgetPanel {
                     Layout.topMargin: sidebarScroll.gapFor(2, 1)
 
                     Layout.fillWidth: true
+                    visible: Volume.ready && (Volume.outputAvailable || Volume.inputAvailable)
+                    title: qsTr("Meeting mode")
+                    iconName: Volume.meetingModeActive ? "mic_off" : "videocam"
+
+                    SettingsRow {
+                        Layout.fillWidth: true
+                        iconName: Volume.meetingModeActive ? "volume_off" : "mic_off"
+                        title: qsTr("Total audio mute")
+                        supportingText: Volume.meetingModeActive
+                                        ? qsTr("Output and microphone muted • Mod+Shift+M")
+                                        : qsTr("Mute output and microphone • Mod+Shift+M")
+                        highlighted: Volume.meetingModeActive
+                        interactive: true
+                        onClicked: Volume.toggleMeetingMode()
+                        trailing: StyledSwitch {
+                            checked: Volume.meetingModeActive
+                            Accessible.name: qsTr("Meeting mode")
+                            onToggled: Volume.setMeetingMode(checked)
+                        }
+                    }
+                }
+
+                SettingsSection {
+                    pullExpansion: sidebarScroll.detailExpansion
+                    Layout.topMargin: sidebarScroll.gapFor(3, 1)
+
+                    Layout.fillWidth: true
                     visible: Volume.ready && Volume.outputDevices.length > 0
                     title: qsTr("Output devices")
                     iconName: "speaker_group"
@@ -142,7 +169,7 @@ WidgetPanel {
 
                 SettingsSection {
                     pullExpansion: sidebarScroll.detailExpansion
-                    Layout.topMargin: sidebarScroll.gapFor(3, 1)
+                    Layout.topMargin: sidebarScroll.gapFor(4, 1)
 
                     Layout.fillWidth: true
                     visible: Volume.ready && Volume.outputAvailable
