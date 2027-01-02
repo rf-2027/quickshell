@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.Common
+import qs.Services
 
 Item {
     id: root
@@ -29,7 +30,9 @@ Item {
         property real wavePhase: 0
         readonly property real centerY: height / 2
         readonly property real startX: root.lineWidth / 2
-        readonly property real endX: Math.max(startX, Math.min(width - root.lineWidth / 2, width * root.wavePortion))
+        readonly property real endX: Math.max(startX, Math.min(width - root.lineWidth / 2, width
+                                                               * root.wavePortion))
+
         readonly property real trackStartX: Math.min(width - root.lineWidth / 2, endX + root.gap)
         readonly property real span: Math.max(1, endX - startX)
         readonly property string wavePath: buildWavePath()
@@ -63,9 +66,8 @@ Item {
                 const c2x = nextX - dx / 3;
                 const c2y = y1 - waveSlope(nextX) * dx / 3;
 
-                path += " C " + c1x.toFixed(2) + " " + c1y.toFixed(2)
-                    + " " + c2x.toFixed(2) + " " + c2y.toFixed(2)
-                    + " " + nextX.toFixed(2) + " " + y1.toFixed(2);
+                path += " C " + c1x.toFixed(2) + " " + c1y.toFixed(2) + " " + c2x.toFixed(2) + " "
+                        + c2y.toFixed(2) + " " + nextX.toFixed(2) + " " + y1.toFixed(2);
             }
 
             return path;
@@ -76,7 +78,7 @@ Item {
             to: Math.PI * 2
             duration: root.phaseDuration
             loops: Animation.Infinite
-            running: root.visible && root.flowing
+            running: root.visible && root.flowing && !PerfMode.enabled
         }
 
         Shape {

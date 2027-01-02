@@ -259,12 +259,19 @@ Item {
                 function restartScroll() {
                     labelScroll.stop();
                     labelStrip.x = 0;
-                    if (overflowing && root.visible)
+                    if (overflowing && root.visible && !PerfMode.enabled)
                         labelScroll.start();
                 }
 
                 onWidthChanged: Qt.callLater(restartScroll)
                 onOverflowingChanged: Qt.callLater(restartScroll)
+
+                Connections {
+                    target: PerfMode
+                    function onEnabledChanged() {
+                        Qt.callLater(labelViewport.restartScroll);
+                    }
+                }
                 Component.onCompleted: restartScroll()
 
                 Item {

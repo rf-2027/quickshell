@@ -85,8 +85,15 @@ TopBarPill {
                 function restartScroll() {
                     titleScroll.stop();
                     titleStrip.x = 0;
-                    if (overflowing && root.visible)
+                    if (overflowing && root.visible && !PerfMode.enabled)
                         titleScroll.start();
+                }
+
+                Connections {
+                    target: PerfMode
+                    function onEnabledChanged() {
+                        titleViewport.restartScroll();
+                    }
                 }
 
                 Item {

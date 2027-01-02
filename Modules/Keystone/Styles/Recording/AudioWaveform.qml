@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Services
 
 Item {
     id: root
@@ -96,7 +97,11 @@ Item {
 
     function mixedColor(fromColor, toColor, progress) {
         const amount = clamp01(progress);
-        return Qt.rgba(fromColor.r + (toColor.r - fromColor.r) * amount, fromColor.g + (toColor.g - fromColor.g) * amount, fromColor.b + (toColor.b - fromColor.b) * amount, fromColor.a + (toColor.a - fromColor.a) * amount);
+        return Qt.rgba(fromColor.r + (toColor.r - fromColor.r) * amount, fromColor.g + (toColor.g
+                                                                                        - fromColor.g)
+                       * amount, fromColor.b + (toColor.b - fromColor.b) * amount, fromColor.a + (toColor.a
+                                                                                                  - fromColor.a)
+                       * amount);
     }
 
     function paintBar(context, timelinePosition, amplitudeExtent, fillColor) {
@@ -119,12 +124,10 @@ Item {
     onSampleTimestampMsChanged: {
         if (active && acceptSamples && sampleTimestampMs > _lastSourceTimestamp)
             pushSample(amplitude, sampleTimestampMs);
-
     }
     onActiveChanged: {
         if (active)
             resetHistory();
-
     }
     onAcceptSamplesChanged: {
         if (acceptSamples) {
@@ -141,7 +144,7 @@ Item {
     Component.onCompleted: resetHistory()
 
     FrameAnimation {
-        running: root.active && root.acceptSamples
+        running: root.active && root.acceptSamples && !PerfMode.enabled
         onTriggered: waveformCanvas.requestPaint()
     }
 
@@ -172,7 +175,8 @@ Item {
             if (root._hasConvertingSample) {
                 const colorProgress = 1 - Math.pow(1 - phase, 3);
                 const convertingColor = root.mixedColor(root.waitingColor, root.activeColor, colorProgress);
-                const convertingHeight = root.animatedHeightFor(root._convertingLevel, root._convertingBornAt, now);
+                const convertingHeight = root.animatedHeightFor(root._convertingLevel, root._convertingBornAt,
+                                                                now);
                 const convertingPosition = (root.activeBars - phase) * pitch;
                 root.paintBar(context, convertingPosition, convertingHeight, convertingColor);
                 for (let slot = 1; slot < root.waitingBars; ++slot) {
@@ -190,5 +194,4 @@ Item {
             context.restore();
         }
     }
-
 }

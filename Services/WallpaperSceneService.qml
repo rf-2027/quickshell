@@ -133,7 +133,8 @@ Singleton {
                                                         || PersonalizationConfig.parallaxFollowSidebars
             readonly property bool hasVerticalDriver: PersonalizationConfig.parallaxVerticalEnabled
                                                       && PersonalizationConfig.parallaxFollowWorkspaces
-            readonly property bool parallaxRequested: hasHorizontalDriver || hasVerticalDriver
+            readonly property bool parallaxRequested: (hasHorizontalDriver || hasVerticalDriver) &&
+                                                      !PerfMode.enabled
             readonly property bool parallaxSupported: !externalBackend && WallpaperMath.supportsParallaxCanvas(
                                                           !panoramaSelected && fillMode
                                                           === Image.PreserveAspectCrop, sourcePath,

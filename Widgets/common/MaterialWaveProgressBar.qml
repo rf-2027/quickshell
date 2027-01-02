@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.Services
 
 Item {
     id: root
@@ -36,7 +37,8 @@ Item {
         id: waveContainer
         anchors.fill: parent
 
-        property real targetPlayhead: seekMa.pressed ? Math.max(0, Math.min(seekMa.mouseX, width)) : (root.progress * width)
+        property real targetPlayhead: seekMa.pressed ? Math.max(0, Math.min(seekMa.mouseX, width)) : (
+                                                           root.progress * width)
         property real playheadX: targetPlayhead
         property real wavePhase: 0
         property real centerY: height / 2
@@ -44,11 +46,13 @@ Item {
         property string wavePath: buildWavePath()
 
         function waveY(x) {
-            return centerY + Math.sin((x - root.lineWidth / 2) * root.waveFrequency + wavePhase) * root.waveAmplitude;
+            return centerY + Math.sin((x - root.lineWidth / 2) * root.waveFrequency + wavePhase)
+                    * root.waveAmplitude;
         }
 
         function waveSlope(x) {
-            return Math.cos((x - root.lineWidth / 2) * root.waveFrequency + wavePhase) * root.waveAmplitude * root.waveFrequency;
+            return Math.cos((x - root.lineWidth / 2) * root.waveFrequency + wavePhase) * root.waveAmplitude
+                    * root.waveFrequency;
         }
 
         function buildWavePath() {
@@ -71,9 +75,8 @@ Item {
                 const c2x = nextX - dx / 3;
                 const c2y = y1 - waveSlope(nextX) * dx / 3;
 
-                path += " C " + c1x.toFixed(2) + " " + c1y.toFixed(2)
-                    + " " + c2x.toFixed(2) + " " + c2y.toFixed(2)
-                    + " " + nextX.toFixed(2) + " " + y1.toFixed(2);
+                path += " C " + c1x.toFixed(2) + " " + c1y.toFixed(2) + " " + c2x.toFixed(2) + " "
+                        + c2y.toFixed(2) + " " + nextX.toFixed(2) + " " + y1.toFixed(2);
             }
             return path;
         }
@@ -92,7 +95,7 @@ Item {
             to: Math.PI * 2
             duration: root.phaseDuration
             loops: Animation.Infinite
-            running: root.isPlaying
+            running: root.isPlaying && !PerfMode.enabled
         }
 
         Shape {
@@ -150,7 +153,7 @@ Item {
             anchors.margins: -root.seekMargin
             cursorShape: Qt.PointingHandCursor
 
-            onReleased: (mouse) => {
+            onReleased: mouse => {
                 let clampedX = Math.max(0, Math.min(mouse.x, waveContainer.width));
                 root.seekRequested(clampedX / waveContainer.width);
             }
