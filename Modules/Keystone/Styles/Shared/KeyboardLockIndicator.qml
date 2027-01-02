@@ -7,9 +7,12 @@ Item {
     id: root
 
     property bool vertical: false
-    property bool capsLock: true
+    // "capslock" | "numlock" | "perfmode" — coincide con KeystoneSurface.sliderMode
+    property string mode: "capslock"
     property bool lockEnabled: false
-    readonly property string label: capsLock ? qsTr("Caps Lock") : qsTr("Num Lock")
+    readonly property string label: mode === "perfmode" ? qsTr("Work Mode") : mode === "numlock" ? qsTr(
+                                                                                                       "Num Lock") :
+                                                                                                   qsTr("Caps Lock")
     readonly property string stateLabel: lockEnabled ? qsTr("On") : qsTr("Off")
 
     Accessible.role: Accessible.StaticText
@@ -23,7 +26,7 @@ Item {
 
         MaterialSymbol {
             Layout.alignment: Qt.AlignCenter
-            text: root.capsLock ? "keyboard_capslock" : "pin"
+            text: root.mode === "perfmode" ? "speed" : root.mode === "numlock" ? "pin" : "keyboard_capslock"
             iconSize: 24
             color: root.lockEnabled ? Appearance.colors.colPrimary : Appearance.colors.colOnLayer0
         }
