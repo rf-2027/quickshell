@@ -4886,6 +4886,11 @@ Temperature: %4</translation>
         <translation>Bar length padding</translation>
     </message>
     <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="141"/>
+        <source>Module corner radius</source>
+        <translation>Module corner radius</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="132"/>
         <source>Limited by the space required by visible modules.</source>
         <translation>Limited by the space required by visible modules.</translation>

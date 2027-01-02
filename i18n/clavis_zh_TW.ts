@@ -4884,6 +4884,11 @@ Temperature: %4</source>
         <translation>條欄兩端留白</translation>
     </message>
     <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="141"/>
+        <source>Module corner radius</source>
+        <translation>模組圓角</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="132"/>
         <source>Limited by the space required by visible modules.</source>
         <translation>受可見模組所需空間限制。</translation>
