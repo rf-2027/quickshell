@@ -4889,6 +4889,16 @@ Temperature: %4</source>
         <translation>模块圆角</translation>
     </message>
     <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="75"/>
+        <source>Modern</source>
+        <translation>现代</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="80"/>
+        <source>Classic</source>
+        <translation>经典</translation>
+    </message>
+    <message>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="132"/>
         <source>Limited by the space required by visible modules.</source>
         <translation>受可见模块所需空间限制。</translation>

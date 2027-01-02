@@ -66,6 +66,27 @@ StyledFlickable {
                     }
                 }
             }
+
+            StyledButtonGroup {
+                Layout.fillWidth: true
+                model: [
+                    {
+                        "value": "modern",
+                        "label": qsTr("Modern"),
+                        "icon": "top_panel_open"
+                    },
+                    {
+                        "value": "classic",
+                        "label": qsTr("Classic"),
+                        "icon": "toolbar"
+                    }
+                ]
+                currentValue: PersonalizationConfig.barStyle
+                buttonMinWidth: 120
+                onValueSelected: value => {
+                    return PersonalizationConfig.setBarStyle(value);
+                }
+            }
         }
 
         SettingsSection {
