@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Services
 
 Item {
     id: root
@@ -81,7 +82,7 @@ Item {
             to: Math.PI * 2
             duration: root.phaseDuration
             easing.type: Easing.Linear
-            running: root.isPlaying
+            running: root.isPlaying && !PerfMode.enabled
         }
 
         onPhaseChanged: requestPaint()

@@ -109,7 +109,7 @@ Item {
                 color: "white"
                 NumberAnimation on rotation {
                     running: true
-                    paused: !root.active || !root.playing
+                    paused: !root.active || !root.playing || PerfMode.enabled
                     from: 360
                     to: 0
                     duration: 23500
