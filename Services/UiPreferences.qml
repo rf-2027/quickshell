@@ -718,6 +718,29 @@ Singleton {
     }
 
     Process {
+        id: themeMonitor
+
+        command: ["gsettings", "monitor", "org.gnome.desktop.interface", "color-scheme"]
+        running: true
+
+        stdout: SplitParser {
+            onRead: data => {
+                if (!systemThemeWriter.running && !root.systemThemeWriteQueued)
+                    root.darkMode = String(data).toLowerCase().includes("prefer-dark");
+            }
+        }
+
+        onExited: themeMonitorReconnect.start()
+    }
+
+    Timer {
+        id: themeMonitorReconnect
+
+        interval: 5000
+        onTriggered: themeMonitor.running = true
+    }
+
+    Process {
         id: systemThemeWriter
 
         onExited: exitCode => {
@@ -735,16 +758,6 @@ Singleton {
 
         stderr: StdioCollector {
             id: systemThemeWriteError
-        }
-    }
-
-    Timer {
-        interval: 5000
-        running: true
-        repeat: true
-        onTriggered: {
-            if (!systemThemeWriter.running && !root.systemThemeWriteQueued)
-                themePoller.running = true;
         }
     }
 
