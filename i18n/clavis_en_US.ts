@@ -4891,15 +4891,27 @@ Temperature: %4</translation>
         <translation>Module corner radius</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="75"/>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="72"/>
+        <source>Style</source>
+        <translation>Style</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="73"/>
+        <source>Classic uses the pill bar layout</source>
+        <translation>Classic uses the pill bar layout</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="79"/>
         <source>Modern</source>
         <translation>Modern</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="80"/>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="84"/>
         <source>Classic</source>
         <translation>Classic</translation>
     </message>
+
+
     <message>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="132"/>
         <source>Limited by the space required by visible modules.</source>

@@ -67,24 +67,29 @@ StyledFlickable {
                 }
             }
 
-            StyledButtonGroup {
+            SettingsRow {
                 Layout.fillWidth: true
-                model: [
-                    {
-                        "value": "modern",
-                        "label": qsTr("Modern"),
-                        "icon": "top_panel_open"
-                    },
-                    {
-                        "value": "classic",
-                        "label": qsTr("Classic"),
-                        "icon": "toolbar"
+                title: qsTr("Style")
+                supportingText: qsTr("Classic uses the pill bar layout")
+
+                trailing: StyledButtonGroup {
+                    model: [
+                        {
+                            "value": "modern",
+                            "label": qsTr("Modern"),
+                            "icon": "top_panel_open"
+                        },
+                        {
+                            "value": "classic",
+                            "label": qsTr("Classic"),
+                            "icon": "toolbar"
+                        }
+                    ]
+                    currentValue: PersonalizationConfig.barStyle
+                    buttonMinWidth: 100
+                    onValueSelected: value => {
+                        return PersonalizationConfig.setBarStyle(value);
                     }
-                ]
-                currentValue: PersonalizationConfig.barStyle
-                buttonMinWidth: 120
-                onValueSelected: value => {
-                    return PersonalizationConfig.setBarStyle(value);
                 }
             }
         }

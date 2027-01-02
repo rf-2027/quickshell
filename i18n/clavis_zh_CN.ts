@@ -4889,15 +4889,27 @@ Temperature: %4</source>
         <translation>模块圆角</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="75"/>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="72"/>
+        <source>Style</source>
+        <translation>样式</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="73"/>
+        <source>Classic uses the pill bar layout</source>
+        <translation>经典样式使用胶囊布局</translation>
+    </message>
+    <message>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="79"/>
         <source>Modern</source>
         <translation>现代</translation>
     </message>
     <message>
-        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="80"/>
+        <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="84"/>
         <source>Classic</source>
         <translation>经典</translation>
     </message>
+
+
     <message>
         <location filename="../Modules/ControlCenter/GeneralBarPage.qml" line="132"/>
         <source>Limited by the space required by visible modules.</source>
