@@ -31,6 +31,9 @@ Singleton {
     readonly property real sinkVolume: root.nodeVolume(root.sink)
     readonly property bool sourceMuted: root.nodeMuted(root.source)
     readonly property real sourceVolume: root.nodeVolume(root.source)
+    readonly property bool meetingModeActive: (root.outputAvailable || root.inputAvailable)
+                                              && (!root.outputAvailable || root.sinkMuted)
+                                              && (!root.inputAvailable || root.sourceMuted)
     readonly property string sinkName: root.nodeDisplayName(root.sink)
     readonly property string sourceName: root.nodeDisplayName(root.source)
 
@@ -248,6 +251,32 @@ Singleton {
 
     function setSourceVolume(volume) {
         return root.setNodeVolume(root.source, volume);
+    }
+
+    function setMeetingMode(enabled) {
+        if (!root.outputAvailable && !root.inputAvailable)
+            return root.fail("meeting-mode", qsTr("No audio devices available"));
+
+        const targetMuted = Boolean(enabled);
+        root.clearError();
+        if (root.sink && root.sink.audio)
+            root.sink.audio.muted = targetMuted;
+        if (root.source && root.source.audio)
+            root.source.audio.muted = targetMuted;
+
+        // Keep Mod+Shift+M (clavis-meeting-mode.sh) state file in sync.
+        Quickshell.execDetached([
+            "sh",
+            "-c",
+            targetMuted
+                ? "touch \"${XDG_RUNTIME_DIR:-/tmp}/clavis-meeting-mode.state\""
+                : "rm -f \"${XDG_RUNTIME_DIR:-/tmp}/clavis-meeting-mode.state\""
+        ]);
+        return true;
+    }
+
+    function toggleMeetingMode() {
+        return root.setMeetingMode(!root.meetingModeActive);
     }
 
     function openMixer() {
