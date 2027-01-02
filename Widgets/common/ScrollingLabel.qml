@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Services
 
 Item {
     id: root
@@ -17,8 +18,15 @@ Item {
     function restartScroll() {
         scroll.stop();
         label.x = 0;
-        if (overflow > 0 && visible)
+        if (overflow > 0 && visible && !PerfMode.enabled)
             scroll.start();
+    }
+
+    Connections {
+        target: PerfMode
+        function onEnabledChanged() {
+            restartScroll();
+        }
     }
 
     onOverflowChanged: Qt.callLater(restartScroll)

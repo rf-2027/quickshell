@@ -4,6 +4,7 @@ import QtQuick.Shapes
 import Qt5Compat.GraphicalEffects
 import qs.Common
 import qs.Components
+import qs.Services
 
 Item {
     id: root
@@ -174,7 +175,7 @@ Item {
             duration: wave.cycleDuration
             loops: Animation.Infinite
             running: true
-            paused: !wave.flowing || !wave.visible || wave.amplitude <= 0
+            paused: !wave.flowing || !wave.visible || wave.amplitude <= 0 || PerfMode.enabled
             easing.type: Easing.Linear
         }
 

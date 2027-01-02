@@ -851,6 +851,7 @@ Variants {
                                                                             null
                 property string sliderMode: "volume"
                 readonly property bool keyboardOsd: sliderMode === "capslock" || sliderMode === "numlock"
+                                                    || sliderMode === "perfmode"
                 property bool locksInitialized: false
                 property bool previousCapsLock: false
                 property bool previousNumLock: false
@@ -1471,6 +1472,14 @@ Variants {
                 }
 
                 Connections {
+                    target: PerfMode
+                    function onEnabledChanged() {
+                        root.lockEnabled = PerfMode.enabled;
+                        root.triggerSliderOSD("perfmode");
+                    }
+                }
+
+                Connections {
                     target: PersonalizationConfig
                     function onKeystoneHoverActionChanged() {
                         hoverIntent.cancel();
@@ -1580,7 +1589,7 @@ Variants {
                         width: keystoneWindow.horizontalEdge ? 260 : 112
                         height: keystoneWindow.horizontalEdge ? 64 : 144
                         vertical: !keystoneWindow.horizontalEdge
-                        capsLock: root.sliderMode === "capslock"
+                        mode: root.sliderMode
                         lockEnabled: root.lockEnabled
                         visible: root.isVolumeMode && root.keyboardOsd
                     }

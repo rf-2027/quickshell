@@ -5955,27 +5955,32 @@ Temperature: %4</translation>
 <context>
     <name>KeyboardLockIndicator</name>
     <message>
-        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="12"/>
+        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="13"/>
+        <source>Work Mode</source>
+        <translation>Work Mode</translation>
+    </message>
+    <message>
+        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="14"/>
         <source>Caps Lock</source>
         <translation>Caps Lock</translation>
     </message>
     <message>
-        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="12"/>
+        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="14"/>
         <source>Num Lock</source>
         <translation>Num Lock</translation>
     </message>
     <message>
-        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="13"/>
+        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="15"/>
         <source>On</source>
         <translation>On</translation>
     </message>
     <message>
-        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="13"/>
+        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="15"/>
         <source>Off</source>
         <translation>Off</translation>
     </message>
     <message>
-        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="16"/>
+        <location filename="../Modules/Keystone/Styles/Shared/KeyboardLockIndicator.qml" line="18"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
