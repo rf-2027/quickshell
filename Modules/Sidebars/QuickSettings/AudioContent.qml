@@ -10,6 +10,11 @@ WidgetPanel {
     id: root
 
     property bool foreground: false
+    onForegroundChanged: {
+        if (foreground)
+            Volume.refreshOutputRoutes();
+    }
+    Component.onCompleted: Volume.refreshOutputRoutes()
     readonly property string stateMessage: {
         if (Volume.lastError.length > 0)
             return Volume.lastError;
@@ -119,10 +124,35 @@ WidgetPanel {
                     Layout.topMargin: sidebarScroll.gapFor(3, 1)
 
                     Layout.fillWidth: true
-                    visible: Volume.ready && Volume.outputDevices.length > 0
+                    visible: Volume.ready && (Volume.cardOutputRoutes.length > 0 || Volume.outputDevices.length > 0)
                     title: qsTr("Output devices")
                     iconName: "speaker_group"
                     contentSpacing: Metrics.spacingL
+
+                    Repeater {
+                        model: Volume.cardOutputRoutes
+
+                        SettingsRow {
+                            id: routeRow
+                            required property var modelData
+                            required property int index
+                            Layout.topMargin: sidebarScroll.gapFor(index, 0.16)
+
+                            Layout.fillWidth: true
+                            title: routeRow.modelData.title
+                            supportingText: routeRow.modelData.supportingText
+                            iconName: routeRow.modelData.iconName
+                            highlighted: routeRow.modelData.active
+                            interactive: !routeRow.modelData.active && !Volume.routesBusy
+                            onClicked: Volume.selectOutputRoute(routeRow.modelData)
+                            trailing: MaterialSymbol {
+                                visible: routeRow.modelData.active
+                                text: "check_circle"
+                                iconSize: Metrics.iconM
+                                color: Appearance.colors.colPrimary
+                            }
+                        }
+                    }
 
                     Repeater {
                         model: Volume.outputDevices
@@ -131,7 +161,8 @@ WidgetPanel {
                             id: device
                             required property var modelData
                             required property int index
-                            Layout.topMargin: sidebarScroll.gapFor(index, 0.16)
+                            visible: !Volume.hasRouteForSink(device.modelData)
+                            Layout.topMargin: sidebarScroll.gapFor(index + Volume.cardOutputRoutes.length, 0.16)
 
                             Layout.fillWidth: true
                             spacing: Metrics.spacingXS + sidebarScroll.detailExpansion

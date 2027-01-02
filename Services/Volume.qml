@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
 import qs.Services
@@ -38,8 +39,45 @@ Singleton {
     readonly property string sourceName: root.nodeDisplayName(root.source)
 
     property string lastError: ""
+    property var cardOutputRoutes: []
+    property bool routesBusy: false
 
     signal operationFailed(string operation, string message)
+
+    onSinkChanged: routeRefreshTimer.restart()
+    onOutputDevicesChanged: routeRefreshTimer.restart()
+    Component.onCompleted: root.refreshOutputRoutes()
+
+    Timer {
+        id: routeRefreshTimer
+        interval: 250
+        repeat: false
+        onTriggered: root.refreshOutputRoutes()
+    }
+
+    Process {
+        id: routesQueryProcess
+        command: [
+            "sh",
+            "-c",
+            "printf '{\"cards\":'; pactl -f json list cards 2>/dev/null || printf '[]'; printf ',\"sinks\":'; pactl -f json list sinks 2>/dev/null || printf '[]'; printf '}'"
+        ]
+
+        stdout: StdioCollector {
+            onStreamFinished: root.parseOutputRoutes(this.text)
+        }
+    }
+
+    Process {
+        id: routeSwitchProcess
+
+        onExited: exitCode => {
+            root.routesBusy = false;
+            if (exitCode !== 0)
+                root.fail("select-output-route", qsTr("Failed to switch audio output"));
+            routeRefreshTimer.restart();
+        }
+    }
 
     PwObjectTracker {
         // PwNode properties and audio controls are only valid while tracked.
@@ -277,6 +315,179 @@ Singleton {
 
     function toggleMeetingMode() {
         return root.setMeetingMode(!root.meetingModeActive);
+    }
+
+    function refreshOutputRoutes() {
+        if (routesQueryProcess.running)
+            return;
+        routesQueryProcess.running = true;
+    }
+
+    function routeIconForPort(portType, portName) {
+        const lowerType = String(portType || "").toLowerCase();
+        const lowerName = String(portName || "").toLowerCase();
+        if (lowerType === "hdmi" || lowerName.indexOf("hdmi") >= 0)
+            return "tv";
+        if (lowerType === "headphones" || lowerType === "headset" || lowerName.indexOf("headphone") >= 0)
+            return "headphones";
+        if (lowerType === "bluetooth" || lowerName.indexOf("bluez") >= 0)
+            return "bluetooth_audio";
+        if (lowerType === "speaker" || lowerName.indexOf("speaker") >= 0)
+            return "speaker";
+        return "volume_up";
+    }
+
+    function pickBestProfileForPort(cardProfiles, portProfileNames) {
+        if (!cardProfiles || !portProfileNames || portProfileNames.length === 0)
+            return "";
+
+        let bestName = "";
+        let bestScore = -1;
+        for (let i = 0; i < portProfileNames.length; i += 1) {
+            const name = portProfileNames[i];
+            if (!name || name.indexOf("output:") < 0)
+                continue;
+            const info = cardProfiles[name];
+            if (!info || info.available === false || (info.sinks || 0) <= 0)
+                continue;
+
+            let score = Number(info.priority || 0);
+            if (name.indexOf("+input:") >= 0)
+                score += 100000;
+            if (name.indexOf("stereo") >= 0)
+                score += 10000;
+            if (score > bestScore) {
+                bestScore = score;
+                bestName = name;
+            }
+        }
+        return bestName;
+    }
+
+    function parseOutputRoutes(rawText) {
+        if (!rawText || !rawText.trim())
+            return;
+
+        let parsed;
+        try {
+            parsed = JSON.parse(rawText);
+        } catch (err) {
+            return;
+        }
+
+        const cards = Array.isArray(parsed.cards) ? parsed.cards : [];
+        const sinks = Array.isArray(parsed.sinks) ? parsed.sinks : [];
+        const sinkByCard = {};
+        const defaultSinkName = root.sink && root.sink.name ? String(root.sink.name) : "";
+
+        for (let s = 0; s < sinks.length; s += 1) {
+            const sink = sinks[s];
+            if (!sink || !sink.properties)
+                continue;
+            const cardName = sink.properties["device.name"] || "";
+            if (cardName && (!sinkByCard[cardName] || sink.name === defaultSinkName))
+                sinkByCard[cardName] = sink;
+        }
+
+        const routes = [];
+        for (let c = 0; c < cards.length; c += 1) {
+            const card = cards[c];
+            if (!card || !card.ports || !card.profiles)
+                continue;
+
+            const cardName = String(card.name || "");
+            const cardDesc = (card.properties && (card.properties["device.description"]
+                                                  || card.properties["alsa.card_name"])) || cardName;
+            const activeProfile = String(card.active_profile || "");
+            const cardSink = sinkByCard[cardName] || null;
+            const isDefaultCard = !defaultSinkName || (cardSink && cardSink.name === defaultSinkName);
+            const portNames = Object.keys(card.ports);
+
+            for (let p = 0; p < portNames.length; p += 1) {
+                const portName = portNames[p];
+                const port = card.ports[portName];
+                if (!port)
+                    continue;
+                if (port.availability === "not available")
+                    continue;
+                if (portName.indexOf("input") >= 0 && portName.indexOf("output") < 0)
+                    continue;
+
+                const portProfiles = Array.isArray(port.profiles) ? port.profiles : [];
+                const hasOutputProfile = portProfiles.some(pr => pr && pr.indexOf("output:") >= 0);
+                if (!hasOutputProfile)
+                    continue;
+
+                const bestProfile = root.pickBestProfileForPort(card.profiles, portProfiles);
+                if (!bestProfile)
+                    continue;
+
+                const profileMatches = portProfiles.indexOf(activeProfile) >= 0;
+                const portMatches = !cardSink || !cardSink.active_port
+                                    || cardSink.active_port === portName;
+                const isActive = isDefaultCard && profileMatches && portMatches;
+
+                const productName = port.properties && port.properties["device.product.name"]
+                                    ? String(port.properties["device.product.name"]) : "";
+                const portDesc = String(port.description || portName);
+                const title = productName || portDesc;
+                const supportingText = productName ? portDesc : cardDesc;
+
+                routes.push({
+                    "id": cardName + "::" + portName,
+                    "cardName": cardName,
+                    "portName": portName,
+                    "profileName": bestProfile,
+                    "cardActiveProfile": activeProfile,
+                    "title": title,
+                    "supportingText": supportingText,
+                    "iconName": root.routeIconForPort(port.type, portName),
+                    "priority": Number(port.priority || 0),
+                    "active": isActive
+                });
+            }
+        }
+
+        routes.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title));
+        root.cardOutputRoutes = routes;
+    }
+
+    function hasRouteForSink(node) {
+        if (!node || root.cardOutputRoutes.length === 0)
+            return false;
+        const props = root.nodeProperties(node);
+        const cardName = String(props["device.name"] || "");
+        if (!cardName)
+            return false;
+        return root.cardOutputRoutes.some(route => route.cardName === cardName);
+    }
+
+    function selectOutputRoute(route) {
+        if (!route || !route.cardName || !route.profileName)
+            return false;
+        if (routeSwitchProcess.running)
+            return false;
+
+        root.clearError();
+        root.routesBusy = true;
+        routeSwitchProcess.command = [
+            "sh",
+            "-c",
+            "card=\"$1\"; profile=\"$2\"; port=\"$3\"; cur=\"$4\"; "
+            + "if [ \"$cur\" != \"$profile\" ]; then pactl set-card-profile \"$card\" \"$profile\" || exit 1; sleep 0.15; fi; "
+            + "sink=\"$(pactl -f json list sinks 2>/dev/null | jq -r --arg c \"$card\" '.[] | select(.properties[\"device.name\"] == $c) | .name' | head -n 1)\"; "
+            + "if [ -n \"$sink\" ]; then "
+            + "pactl set-default-sink \"$sink\" >/dev/null 2>&1 || true; "
+            + "pactl set-sink-port \"$sink\" \"$port\" >/dev/null 2>&1 || true; "
+            + "fi",
+            "sh",
+            route.cardName,
+            route.profileName,
+            route.portName,
+            route.cardActiveProfile || ""
+        ];
+        routeSwitchProcess.running = true;
+        return true;
     }
 
     function openMixer() {
