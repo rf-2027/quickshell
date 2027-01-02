@@ -394,6 +394,8 @@ Singleton {
                                                })
     property bool barOverlay: false
     property string barPosition: "top"
+    // "modern" (topbar pills actuales) | "classic" (pills clasicas de personal-classic)
+    property string barStyle: "modern"
     readonly property var barComponentIds: ["workspaces", "information", "activeWindow", "media", "tray",
         "systemMonitor", "quickSettings"]
     readonly property var defaultBarLeadingComponents: ["workspaces", "information", "activeWindow"]
@@ -1585,6 +1587,10 @@ Singleton {
         setValue("barPosition", normalizedEdgePosition(value));
     }
 
+    function setBarStyle(value) {
+        setValue("barStyle", value === "classic" ? "classic" : "modern");
+    }
+
     function normalizedBarComponents(raw, excluded) {
         const source = Array.isArray(raw) ? raw : [];
         const blocked = excluded || [];
@@ -1979,6 +1985,7 @@ Singleton {
                 "dimensions": root.panelDimensions("bar"),
                 "overlay": root.barOverlay,
                 "position": root.barPosition,
+                "style": root.barStyle,
                 "showValues": root.barShowValues,
                 "showNames": root.barShowNames,
                 "barLeadingComponents": root.barLeadingComponents.slice(),
@@ -2142,6 +2149,7 @@ Singleton {
         root.barEnabled = typeof bar.enabled === "boolean" ? bar.enabled : true;
         root.barOverlay = typeof bar.overlay === "boolean" ? bar.overlay : false;
         root.barPosition = normalizedEdgePosition(bar.position);
+        root.barStyle = bar.style === "classic" ? "classic" : "modern";
         const hasBarLayout = Array.isArray(bar.barLeadingComponents) || Array.isArray(
                   bar.barTrailingComponents);
         const barLayout = root.normalizedBarLayout(bar.barLeadingComponents, bar.barTrailingComponents,

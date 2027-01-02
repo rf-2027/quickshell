@@ -1,0 +1,101 @@
+import qs.Modules.BarClassic.widgets
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import qs.Services
+import qs.Common
+import qs.Widgets.common
+
+Item {
+    id: root
+
+    property var screen: null
+    property bool vertical: false
+    readonly property bool showValue: PersonalizationConfig.barShowValues
+
+    implicitWidth: mouseArea.implicitWidth
+    implicitHeight: mouseArea.implicitHeight
+
+    ClassicBarActionButton {
+        id: mouseArea
+        anchors.fill: parent
+        vertical: root.vertical
+        expandedContent: root.showValue
+        contentItem: Item {
+            implicitWidth: content.implicitWidth
+            implicitHeight: content.implicitHeight
+            GridLayout {
+                id: content
+                anchors.centerIn: parent
+                columns: root.vertical ? 1 : 2
+                rowSpacing: Sizes.classicBarItemSpacing
+                columnSpacing: Sizes.barLabelSpacing
+                ArcGauge {
+                    id: gauge
+                    Layout.preferredWidth: Sizes.barControlCircleSize
+                    Layout.preferredHeight: Sizes.barControlCircleSize
+                    Layout.alignment: Qt.AlignCenter
+
+                    value: Math.min(1.0, Volume.sinkVolume)
+                    progressColor: (Volume.sinkMuted || Volume.sinkVolume <= 0) ? Appearance.colors.colError :
+                                                                                  (Volume.sinkVolume > 1.0)
+                                                                                  ? Appearance.colors.colTertiary :
+                                                                                    Appearance.colors.colPrimary
+                    trackColor: Appearance.colors.colLayer2Hover
+                    handleColor: Appearance.colors.colOnSurface
+                    iconColor: (Volume.sinkMuted || Volume.sinkVolume <= 0) ? Appearance.colors.colError :
+                                                                              Appearance.colors.colOnSurface
+
+                    icon: {
+                        if (Volume.isHeadphone)
+                            return "headphones";
+                        if (Volume.sinkMuted || Volume.sinkVolume <= 0)
+                            return "volume_off";
+                        if (Volume.sinkVolume < 0.5)
+                            return "volume_down";
+                        return "volume_up";
+                    }
+                }
+
+                Text {
+                    id: valueText
+                    visible: root.showValue
+                    text: Math.round(Volume.sinkVolume * 100) + "%"
+                    font.family: Fonts.numeric
+                    font.pixelSize: 12
+                    color: Appearance.colors.colOnSurface
+                    Layout.alignment: Qt.AlignCenter
+                }
+            }
+        }
+        Accessible.name: tooltip.text
+        wheelAction: wheel => {
+            const step = 0.05;
+            let newVol = Volume.sinkVolume;
+            if (wheel.angleDelta.y > 0)
+                newVol = Math.min(1.5, newVol + step);
+            else
+                newVol = Math.max(0, newVol - step);
+            Volume.setSinkVolume(newVol);
+            wheel.accepted = true;
+        }
+        onClicked: {
+            if (root.screen && root.screen.name)
+                WidgetState.quickSettingsScreenName = root.screen.name;
+            if (WidgetState.quickSettingsOpen && WidgetState.quickSettingsView === "audio") {
+                WidgetState.quickSettingsOpen = false;
+            } else {
+                WidgetState.quickSettingsView = "audio";
+                WidgetState.quickSettingsOpen = true;
+            }
+        }
+    }
+
+    PopupToolTip {
+        id: tooltip
+        extraVisibleCondition: mouseArea.pointerHovered
+        text: (Volume.sinkMuted ? qsTr("Volume: muted") : qsTr("Volume: ") + Math.round(Volume.sinkVolume
+                                                                                        * 100) + "%") + qsTr(
+                  "\nScroll to adjust; click to open sound")
+    }
+}

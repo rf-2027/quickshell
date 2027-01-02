@@ -1929,6 +1929,13 @@ Scroll to adjust</source>
         <translation>%
 滾輪調節</translation>
     </message>
+    <message>
+        <location filename="../Modules/BarClassic/QuickSettings/Brightness.qml" line="78"/>
+        <source>%
+Scroll to adjust</source>
+        <translation>%
+滾輪調節</translation>
+    </message>
 </context>
 <context>
     <name>CalendarCard</name>
@@ -6848,6 +6855,13 @@ Click to open network settings</source>
         <translation>網路未連線
 點選開啟網路設定</translation>
     </message>
+    <message>
+        <location filename="../Modules/BarClassic/QuickSettings/Network.qml" line="14"/>
+        <source>
+Click to open network settings</source>
+        <translation>
+點選開啟網路設定</translation>
+    </message>
 </context>
 <context>
     <name>NetworkConfigWindow</name>
@@ -9888,6 +9902,13 @@ Right-click to change shape; scroll to reorder</source>
     <name>SettingsButton</name>
     <message>
         <location filename="../Modules/Bar/QuickSettings/SettingsButton.qml" line="18"/>
+        <source>Left click: Quick Settings
+Right click: Control Center</source>
+        <translation>左鍵：快捷設定
+右鍵：控制中心</translation>
+    </message>
+    <message>
+        <location filename="../Modules/BarClassic/QuickSettings/SettingsButton.qml" line="18"/>
         <source>Left click: Quick Settings
 Right click: Control Center</source>
         <translation>左鍵：快捷設定
@@ -14437,6 +14458,13 @@ Scroll to adjust; click to open sound</source>
     </message>
     <message>
         <location filename="../Modules/Bar/Workspaces/Workspaces.qml" line="104"/>
+        <source>
+Windows: </source>
+        <translation>
+視窗: </translation>
+    </message>
+    <message>
+        <location filename="../Modules/BarClassic/Workspaces/Workspaces.qml" line="104"/>
         <source>
 Windows: </source>
         <translation>

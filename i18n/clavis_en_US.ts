@@ -1929,6 +1929,13 @@ Scroll to adjust</source>
         <translation>%
 Scroll to adjust</translation>
     </message>
+    <message>
+        <location filename="../Modules/BarClassic/QuickSettings/Brightness.qml" line="78"/>
+        <source>%
+Scroll to adjust</source>
+        <translation>%
+Scroll to adjust</translation>
+    </message>
 </context>
 <context>
     <name>CalendarCard</name>
@@ -6852,6 +6859,13 @@ Click to open network settings</source>
         <translation>Network disconnected
 Click to open network settings</translation>
     </message>
+    <message>
+        <location filename="../Modules/BarClassic/QuickSettings/Network.qml" line="14"/>
+        <source>
+Click to open network settings</source>
+        <translation>
+Click to open network settings</translation>
+    </message>
 </context>
 <context>
     <name>NetworkConfigWindow</name>
@@ -9893,6 +9907,13 @@ Right-click to change shape; scroll to reorder</translation>
     <name>SettingsButton</name>
     <message>
         <location filename="../Modules/Bar/QuickSettings/SettingsButton.qml" line="18"/>
+        <source>Left click: Quick Settings
+Right click: Control Center</source>
+        <translation>Left click: Quick Settings
+Right click: Control Center</translation>
+    </message>
+    <message>
+        <location filename="../Modules/BarClassic/QuickSettings/SettingsButton.qml" line="18"/>
         <source>Left click: Quick Settings
 Right click: Control Center</source>
         <translation>Left click: Quick Settings
@@ -14448,6 +14469,13 @@ Scroll to adjust; click to open sound</translation>
     </message>
     <message>
         <location filename="../Modules/Bar/Workspaces/Workspaces.qml" line="104"/>
+        <source>
+Windows: </source>
+        <translation>
+Windows: </translation>
+    </message>
+    <message>
+        <location filename="../Modules/BarClassic/Workspaces/Workspaces.qml" line="104"/>
         <source>
 Windows: </source>
         <translation>

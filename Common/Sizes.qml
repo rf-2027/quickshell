@@ -7,6 +7,9 @@ Singleton {
     readonly property real barPillHorizontalPadding: 8
     // Transparent groups: 28px controls with breathing room between targets.
     readonly property real barItemSpacing: 6
+    // Pill content: 28px controls inside a 36px surface; 8px along its axis.
+    readonly property real classicBarItemSpacing: 4
+    readonly property real classicBarShadowBuffer: 36
     readonly property real barLabelSpacing: 6
     readonly property real barIconSize: 20
     readonly property real barControlCircleSize: 28
