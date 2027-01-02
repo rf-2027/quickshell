@@ -74,8 +74,31 @@ PanelWindow {
     readonly property var baseLayout: DockLayout.layout(kinds, DockService.iconSize, availableLength,
                                                         magnification, 16, NaN, DockLayout.sectionBoundaries(
                                                             kinds, DockService.pinnedAppCount))
-    readonly property real scrollOffset: horizontal ? icons.contentX - icons.originX : icons.contentY
-                                                      - icons.originY
+    // scrollOffset se mantiene imperativo: un binding aquí cierra un ciclo
+    // (contentX -> scrollOffset -> layout -> contentWidth -> scrollBy -> contentX)
+    // que el motor de QML reporta como binding loop y repinta cada iteración.
+    property real scrollOffset: 0
+
+    function syncScrollOffset() {
+        scrollOffset = horizontal ? icons.contentX - icons.originX : icons.contentY - icons.originY;
+    }
+
+    Connections {
+        target: icons
+
+        function onContentXChanged() {
+            root.syncScrollOffset();
+        }
+        function onContentYChanged() {
+            root.syncScrollOffset();
+        }
+        function onOriginXChanged() {
+            root.syncScrollOffset();
+        }
+        function onOriginYChanged() {
+            root.syncScrollOffset();
+        }
+    }
     readonly property real pointerInBase: pointerAxis - (axisLength - Math.min(baseLayout.baseLength,
                                                                                availableLength)) / 2
                                           + scrollOffset
@@ -581,14 +604,19 @@ PanelWindow {
         updateInteraction();
     }
     function scrollBy(amount) {
-        if (horizontal)
-            icons.contentX = Math.max(icons.originX, Math.min(icons.originX + Math.max(0, icons.contentWidth
-                                                                                       - icons.width),
-                                                              icons.contentX + amount));
-        else
-            icons.contentY = Math.max(icons.originY, Math.min(icons.originY + Math.max(0, icons.contentHeight
-                                                                                       - icons.height),
-                                                              icons.contentY + amount));
+        if (horizontal) {
+            const target = Math.max(icons.originX, Math.min(icons.originX + Math.max(0, icons.contentWidth
+                                                                                     - icons.width),
+                                                            icons.contentX + amount));
+            if (target !== icons.contentX)
+                icons.contentX = target;
+        } else {
+            const target = Math.max(icons.originY, Math.min(icons.originY + Math.max(0, icons.contentHeight
+                                                                                     - icons.height),
+                                                            icons.contentY + amount));
+            if (target !== icons.contentY)
+                icons.contentY = target;
+        }
     }
 
     ListModel {
@@ -610,7 +638,10 @@ PanelWindow {
                 root.dismissPopup();
         }
     }
-    Component.onCompleted: root.syncVisualEntries()
+    Component.onCompleted: {
+        root.syncVisualEntries();
+        root.syncScrollOffset();
+    }
 
     // The surface supplies animation/drag space. Input stays in the revealed
     // dock's footprint and edge corridor; hidden docks keep only the trigger.
